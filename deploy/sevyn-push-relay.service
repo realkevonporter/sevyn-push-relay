@@ -34,7 +34,8 @@ ProtectControlGroups=true
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
 CapabilityBoundingSet=
 LockPersonality=true
-MemoryDenyWriteExecute=true
+# Node V8 JIT needs W+X; true crash-loops the relay (found in prod deploy)
+MemoryDenyWriteExecute=false
 ReadWritePaths=/var/lib/sevyn-push-relay
 
 [Install]
