@@ -1,0 +1,41 @@
+[Unit]
+Description=Sevyn push relay (device register/poll/ack + Expo-compatible send/receipts)
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=sevyn-push
+Group=sevyn-push
+WorkingDirectory=/opt/sevyn-push-relay
+# Holds PUSH_RELAY_SENDER_KEYS etc. Mode 0600; never commit a filled-in copy.
+EnvironmentFile=/etc/sevyn-push-relay/env
+Environment=NODE_ENV=production
+# Verify the node path on the box first: command -v node
+ExecStart=/usr/bin/node src/server.js
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=10
+
+# State (hashed tokens + queued payloads) in /var/lib/sevyn-push-relay.
+StateDirectory=sevyn-push-relay
+StateDirectoryMode=0700
+
+# Hardening: the relay only needs to listen on 127.0.0.1:8791 (Caddy fronts
+# it) and write its state file.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+LockPersonality=true
+MemoryDenyWriteExecute=true
+ReadWritePaths=/var/lib/sevyn-push-relay
+
+[Install]
+WantedBy=multi-user.target

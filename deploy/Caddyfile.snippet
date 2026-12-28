@@ -1,0 +1,22 @@
+# Add to the KVM box's Caddyfile, then reload Caddy.
+# Prerequisite: DNS A record  push.sevynos.org -> 45.77.162.169
+# (Caddy obtains the TLS certificate automatically once DNS resolves here.)
+# The relay itself binds 127.0.0.1:8791 only; never expose it directly.
+
+push.sevynos.org {
+	# flush_interval -1: long-polls (up to 55s) must not be buffered, so a
+	# wake-up reaches the device immediately. Harmless for send/receipts.
+	reverse_proxy 127.0.0.1:8791 {
+		flush_interval -1
+	}
+
+	request_body {
+		max_size 1MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+}
